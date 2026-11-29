@@ -2,25 +2,16 @@ name: Build MoaTune
 on: [push, workflow_dispatch]
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, name: Windows }
-          - { os: macos-latest, name: macOS }
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip
+        run: cmake -E tar xf MoaTune.zip
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
-        if: matrix.name == 'macOS'
-      - name: Configure
-        run: cmake -B build -A x64
-        if: matrix.name == 'Windows'
+        run: cmake -S MoaTune -B build -A x64
       - name: Build
         run: cmake --build build --config Release --parallel
       - uses: actions/upload-artifact@v4
         with:
-          name: MoaTune-${{ matrix.name }}
+          name: MoaTune-Windows
           path: build/MoaTune_artefacts/Release/VST3/
-          
